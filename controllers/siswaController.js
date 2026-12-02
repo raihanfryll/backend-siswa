@@ -34,11 +34,14 @@ exports.getSiswaByKode = (req, res) => {
 // UPDATE - Siswa by kode
 exports.updateSiswa = (req, res) => {
     const { kode } = req.params;
-    const { nama, alamat, tgl, jurusan } = req.body;
+    const { kode: kodeBaru, nama, alamat, tgl, jurusan } = req.body;
     db.query(
-        "UPDATE siswa SET nama=?, alamat=?, tgl=?, jurusan=? WHERE kode=?",
-        [nama, alamat, tgl, jurusan, kode],
+        "UPDATE siswa SET kode=?, nama=?, alamat=?, tgl=?, jurusan=? WHERE kode=?",
+        [kodeBaru, nama, alamat, tgl, jurusan, kode],
         (err, result) => {
+            if (err && err.code === "ER_DUP_ENTRY") {
+                return res.status(409).json({ error: "Kode siswa sudah digunakan." });
+            }
             if (err) return res.status(500).json({ error: err.message });
             res.json({ message: "Siswa berhasil diupdate" });
         }
